@@ -34,10 +34,8 @@ class hasTimes extends Base {
      * @returns {Promise}
      */
     getStats() {
-        let promise = this.get(`projects/${this.data.project_id}/${this._type}/${this.iid}/time_stats`);
-        promise.then(response => this.stats = response.body);
-
-        return promise;
+        return this.get(`projects/${this.data.project_id}/${this._type}/${this.iid}/time_stats`)
+            .then(response => this.stats = response.body);
     }
 
     /**
@@ -45,10 +43,8 @@ class hasTimes extends Base {
      * @returns {Promise}
      */
     getNotes() {
-        let promise = this.all(`projects/${this.data.project_id}/${this._type}/${this.iid}/notes`);
-        promise.then(notes => this.notes = notes);
-
-        return promise;
+        return this.all(`projects/${this.data.project_id}/${this._type}/${this.iid}/notes`)
+            .then(notes => this.notes = notes);
     }
 
     /**
@@ -140,13 +136,11 @@ class hasTimes extends Base {
             resolve();
         }));
 
-        promise.then(() => {
+        return promise.then(() => {
             _.each(timeUsers, (time, name) => this[`time_${name}`] = Time.toHumanReadable(time, this.config.get('hoursPerDay'), timeFormat));
             this.timeSpent = timeSpent;
             this.times = times
         });
-
-        return promise;
     }
 }
 

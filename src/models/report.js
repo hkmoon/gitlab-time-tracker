@@ -67,10 +67,9 @@ class report extends Base {
      * @returns {Promise}
      */
     getProject() {
-        let promise = this.get(`projects/${encodeURIComponent(this.config.get('project'))}`);
-        promise.then(response => response.json()).then(project => this.setProject(project));
-
-        return promise;
+        return this.get(`projects/${encodeURIComponent(this.config.get('project'))}`)
+            .then(response => response.json())
+            .then(project => this.setProject(project));
     }
 
     /**
@@ -78,10 +77,8 @@ class report extends Base {
      * @returns {Promise}
      */
     getMergeRequests() {
-        let promise = this.all(`projects/${this.project.id}/merge_requests${this.params()}`);
-        promise.then(mergeRequests => this.mergeRequests = mergeRequests);
-
-        return promise;
+        return this.all(`projects/${this.project.id}/merge_requests${this.params()}`)
+            .then(mergeRequests => this.mergeRequests = mergeRequests);
     }
 
     /**
@@ -89,10 +86,8 @@ class report extends Base {
      * @returns {Promise}
      */
     getIssues() {
-        let promise = this.all(`projects/${this.project.id}/issues${this.params()}`);
-        promise.then(issues => this.issues = issues);
-
-        return promise;
+        return this.all(`projects/${this.project.id}/issues${this.params()}`)
+            .then(issues => this.issues = issues);
     }
 
     /**
@@ -119,28 +114,22 @@ class report extends Base {
             let item = new model(this.config, data);
             item.project_namespace = this.projects[item.project_id];
 
+            // collect items, query times & stats
             item.getNotes()
                 .then(() => item.getTimes())
-                .catch(error => done(error))
-                .catch(error => done(error))
-                .then(() => item.getStats())
-                .catch(error => done(error))
+                .then(() => this.config.get('_skipStats') ? null : item.getStats())
                 .then(() => {
                     if (this.config.get('showWithoutTimes') || item.times.length > 0) {
                         collect.push(item);
                     }
 
                     if (advance) advance();
-                    return done();
-                });
-
-
-            // collect items, query times & stats
-            collect.push();
+                    done();
+                })
+                .catch(error => done(error));
         });
 
-        promise.then(() => this[input] = this.filter(collect));
-        return promise;
+        return promise.then(() => this[input] = this.filter(collect));
     }
 
     /**
@@ -158,21 +147,18 @@ class report extends Base {
             let item = new model(this.config, data);
             item.project_namespace = this.projects[item.project_id];
 
+            // collect items and their notes
             item.getNotes()
                 .then(() => {
                     collect.push(item);
 
                     if (advance) advance();
-                    return done();
-                });
-
-
-            // collect items, query times & stats
-            collect.push();
+                    done();
+                })
+                .catch(error => done(error));
         });
 
-        promise.then(() => this[input] = collect);
-        return promise;
+        return promise.then(() => this[input] = collect);
     }
 
     /**
