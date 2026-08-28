@@ -48,6 +48,14 @@ class report extends Base {
             params.push(`milestone=${this.config.get('milestone')}`);
         }
 
+        // logging time bumps an issue's updated_at, so anything not updated
+        // since "from" can't have time spent in the range - skip fetching it;
+        // one day of safety margin absorbs timezone differences
+        let from = this.config.data ? this.config.data.from : null;
+        if (this.config.get('_filterByUpdatedAfter') && from) {
+            params.push(`updated_after=${moment(from).subtract(1, 'day').format('YYYY-MM-DD')}`);
+        }
+
         return `?${params.join('&')}`;
     }
 
